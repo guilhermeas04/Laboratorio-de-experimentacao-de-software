@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Dashboard do experimento de desempenho do PostgreSQL no Laboratório 5.">
+  <title>Desempenho do PostgreSQL • Lab 5</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="data.js"></script>
+  <script defer src="dashboard.js"></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-icon" aria-hidden="true">▥</span><div><strong>Lab 5</strong><span>Experimentação de Software</span></div></div>
+    <nav aria-label="Seções do dashboard">
+      <button type="button" data-view="explorar" aria-controls="explorar" aria-current="page">Explorar resultados</button>
+      <button type="button" data-view="impacto" aria-controls="impacto">Simular impacto</button>
+      <button type="button" data-view="metodo" aria-controls="metodo">Método e conclusão</button>
+    </nav>
+    <footer><strong>PUC Minas</strong><span>Amanda Bicalho Silva<br>Guilherme de Almeida Santos<br>Pedro Rodrigues Duarte</span></footer>
+  </aside>
+  <main>
+    <header class="heading">
+      <div><p class="eyebrow">EXPERIMENTO CONTROLADO</p><h1>Desempenho do PostgreSQL</h1><p>Comparação entre PostgreSQL 15.20 e 17.12</p></div>
+      <span class="campaign" id="campaign"></span>
+    </header>
+    <noscript>Ative o JavaScript para explorar os resultados.</noscript>
+    <section id="explorar" aria-labelledby="explorar-title">
+      <div class="filters surface">
+        <div><h2 id="explorar-title">Comparação por cenário</h2><p id="filter-count" aria-live="polite"></p></div>
+        <label>Cenário<select id="scenario"><option value="customer_total">Total por cliente</option><option value="range_summary">Resumo por faixa</option></select></label>
+        <label>Métrica<select id="metric"><option value="query_latency_ms">Latência no servidor</option><option value="throughput_queries_per_second">Throughput</option><option value="cpu_percent">Uso de CPU</option><option value="memory_mb">Uso de memória</option><option value="client_latency_ms">Latência no cliente</option><option value="resource_window_seconds">Janela de recursos</option></select></label>
+        <label>Ordem de execução<select id="order"><option value="all">Todas as ordens</option><option value="15.20">15.20 primeiro</option><option value="17.12">17.12 primeiro</option></select></label>
+      </div>
+      <div class="stats" aria-live="polite">
+        <article class="surface stat"><p><i class="dot baseline"></i>Média · PostgreSQL 15.20</p><strong id="mean-a"></strong><span id="unit-a"></span></article>
+        <article class="surface stat"><p><i class="dot comparison"></i>Média · PostgreSQL 17.12</p><strong id="mean-b"></strong><span id="unit-b"></span></article>
+        <article class="surface stat"><p>Variação do 17.12</p><strong id="change"></strong><span id="change-caption">em relação ao 15.20</span></article>
+        <article class="surface stat"><p>Pares completos</p><strong id="pair-count"></strong><span id="pair-caption"></span></article>
+      </div>
+      <div class="workspace">
+        <article class="surface chart-panel">
+          <header class="panel-heading"><div><h2 id="chart-title">Medições por bloco</h2><p id="metric-description"></p></div>
+            <div class="segmented" aria-label="Modo do gráfico"><button type="button" data-chart="versions" aria-pressed="true">Versões</button><button type="button" data-chart="difference" aria-pressed="false">Diferença</button></div>
+          </header>
+          <div class="legend" id="legend"></div>
+          <canvas id="chart" role="img" aria-labelledby="chart-title" aria-describedby="chart-help"></canvas>
+          <p class="hint" id="chart-help">Selecione um ponto ou escolha um bloco para inspecionar o par. A tabela lista todos os valores do recorte.</p>
+        </article>
+        <article class="surface block-panel">
+          <header><h2>Bloco selecionado</h2><p id="block-order"></p></header>
+          <label>Bloco<select id="block"></select></label>
+          <dl id="block-values"></dl>
+          <div class="raw-links" id="raw-links"></div>
+        </article>
+      </div>
+      <div class="primary-note" id="reading" aria-live="polite"></div>
+      <details class="surface table-panel">
+        <summary>Dados do recorte</summary>
+        <div class="table-top"><span id="table-count"></span><button class="secondary" type="button" id="export">Baixar CSV do recorte</button></div>
+        <div class="scroll-table"><table><caption class="sr-only">Valores pareados para os filtros selecionados</caption><thead><tr><th>Bloco</th><th>Primeira versão</th><th id="th-a">15.20</th><th id="th-b">17.12</th><th id="th-delta">Diferença</th></tr></thead><tbody id="rows"></tbody></table></div>
+      </details>
+    </section>
+    <section id="impacto" hidden aria-labelledby="impacto-title">
+      <div class="workspace impact-layout">
+        <article class="surface chart-panel"><h2 id="impacto-title">Projeção de tempo no servidor</h2>
+          <p>Simulação para consultas equivalentes a <code>customer_total</code>, com a diferença média observada na campanha.</p>
+          <div class="preset" aria-label="Volumes de referência"><button class="secondary" type="button" data-volume="100000">100 mil</button><button class="secondary" type="button" data-volume="1000000">1 milhão</button><button class="secondary" type="button" data-volume="10000000">10 milhões</button></div>
+          <div class="impact-inputs"><label>Consultas por dia<input type="number" id="volume" value="1000000" min="1" max="1000000000" step="1" required></label><label>Dias de operação por ano<input type="number" id="days" value="250" min="1" max="366" step="1" required></label></div>
+          <p id="impact-error" role="status" hidden>Informe volumes inteiros entre 1 e 1 bilhão e dias entre 1 e 366.</p>
+          <p class="hint">Diferença média por consulta × consultas por dia × dias por ano. O resultado soma tempo de execução no servidor sob uma carga hipotética.</p>
+        </article>
+        <article class="surface impact-result" aria-live="polite"><h2>Diferença anual projetada</h2><strong id="hours"></strong><p>horas acumuladas no servidor</p><p id="input-delta"></p><p class="hint">A projeção depende da manutenção da diferença média. Custos, capacidade e espera dos usuários exigem outras medições.</p></article>
+      </div>
+    </section>
+    <section id="metodo" hidden aria-labelledby="metodo-title">
+      <div class="method-grid">
+        <article class="surface method-panel"><h2 id="metodo-title">Como o experimento foi feito</h2><p>24 blocos pareados, dois cenários e 100 mil registros sintéticos. Cada versão iniciou 12 blocos. Os contêineres locais sem rede tinham 1 CPU e 512 MB, com quatro clientes na fase concorrente.</p><p id="quality"></p><a href="../docs/desenho-lab05s02.md">Protocolo experimental</a></article>
+        <article class="surface method-panel"><h2>Contraste primário</h2><dl id="inference"></dl><p>A normalidade das diferenças ficou sob ressalva. A decisão confirmatória é indeterminada.</p><a href="../docs/inferencia-pareada-lab05s02.md">Análise inferencial</a></article>
+        <article class="surface method-panel"><h2>Conclusão</h2><p id="conclusion"></p><p>A memória média foi maior no 17.12 em ambos os cenários. Os contrastes secundários são exploratórios.</p><a href="../docs/relatorio-lab05s03.md">Relatório do experimento</a></article>
+        <article class="surface method-panel"><h2>Limites da comparação</h2><p>O resultado vale para as duas consultas sintéticas e o host testado. CPU e memória incluem a atividade do contêiner. A latência primária foi medida no servidor antes da carga concorrente.</p><a href="../docs/validade-lab05s02.md">Ameaças à validade</a></article>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

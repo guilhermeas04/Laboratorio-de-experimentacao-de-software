@@ -1,0 +1,30 @@
+{
+  "source": "LAB5/reports/tables/s02_paired_primary_inference.json",
+  "scenario": "customer_total",
+  "versions_baseline_and_comparison": [
+    "15.20",
+    "17.12"
+  ],
+  "n_pairs": 24,
+  "difference_baseline_minus_comparison_ms": 0.02008333333333333,
+  "observed_reduction_percent": 4.8983739837398375,
+  "minimum_relevant_reduction_percent": 10.0,
+  "inference_status": "assumption_warning",
+  "operating_days_per_year": 250,
+  "projections": [
+    {
+      "matching_queries_per_day": 100000,
+      "annual_accumulated_server_hours_difference": 0.1394675925925926
+    },
+    {
+      "matching_queries_per_day": 1000000,
+      "annual_accumulated_server_hours_difference": 1.3946759259259258
+    },
+    {
+      "matching_queries_per_day": 10000000,
+      "annual_accumulated_server_hours_difference": 13.946759259259258
+    }
+  ],
+  "assumption": "Mesmo perfil de consulta e diferença média constante. Os volumes são hipotéticos.",
+  "interpretation": "Valores positivos indicam menor tempo acumulado no servidor para a versão comparada. A projeção não mede custo, capacidade ou tempo de espera de usuários."
+}

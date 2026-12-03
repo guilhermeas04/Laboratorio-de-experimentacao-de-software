@@ -146,4 +146,18 @@ O comando aplica o contraste pareado pré-especificado (`customer_total` / `quer
 - `LAB5/reports/tables/s02_paired_inference_summary.json`
 - `LAB5/docs/inferencia-pareada-lab05s02.md`
 
-Pares incompletos, variância zero e amostra pequena (< 2 pares) são registrados como inferência insuficiente.
+O contraste usa pares completos. Menos de três pares completos ou variância zero resultam em inferência insuficiente.
+
+## Sprint 3
+
+- [Dashboard interativo de apresentação](dashboard/index.html)
+- [Rascunho do relatório](docs/relatorio-lab05s03.md)
+- [Rascunho da apresentação](docs/apresentacao-lab05s03.md)
+- [Projeção de impacto operacional](reports/tables/s03_operational_impact.json)
+
+Para reproduzir a projeção com os resultados da coleta completa:
+
+```powershell
+$env:PYTHONPATH = (Resolve-Path LAB5/src).Path
+python -m lab05_real_software.s03_impact
+```
